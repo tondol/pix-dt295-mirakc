@@ -81,9 +81,9 @@ client/ … 視聴スクリプト（macOS / Linux）
 旧構成（Mac にチューナーを直結、tv.sh が pixd を起動して FIFO→ffmpeg→mpv）で得た知見:
 macOS の mpv は FIFO をパスで開くと極端に遅い（`ffmpeg://file:` で回避）、書き手の現れない FIFO を開くと mpv ごと固まる。
 
-## 独自パッチ server/dt295-xfer.patch（pix-userland 5d8bd93 向け）
+## 独自パッチ server/dt295-xfer.patch（pix-userland 42364ad 向け）
 
-選局から受信開始が上流で約 13 秒 → 約 1.5 秒。転送サイズは環境変数なしなら上流と同じ。BS の soft_fail は常に効く（上流テストは未実行）。
+選局から受信開始が上流で約 13 秒 → 約 1.5 秒。転送サイズは環境変数なしなら上流と同じ。BS の soft_fail は常に効く。
 
 - `src/dt295_stream.c` / `include/dt295_stream.h`: バルク転送サイズ・本数を環境変数で可変（`PIX_DT295_XFER_BYTES`, `PIX_DT295_XFERS` 最大 32）。
   番組表取得中だけ `PIX_DT295_ACQ_XFER_BYTES`（compose 既定 2048）を使う。DT295 は転送が満杯になるまで返さないため、PSI だけ流れる取得中に 64KB だと 10 秒前後待たされていた。
@@ -95,7 +95,10 @@ macOS の mpv は FIFO をパスで開くと極端に遅い（`ffmpeg://file:` �
 
 ## 上流 pix-userland への追従
 
-**最終確認: 2026-11-05（5d8bd93）**。作業開始時にこの日付から 1 週間以上たっていたら、追従するか利用者に一言聞く。
+**最終確認: 2026-12-02（42364ad）**。作業開始時にこの日付から 1 週間以上たっていたら、追従するか利用者に一言聞く。
+
+`5d8bd93` から `42364ad` では、共有ライブラリ `dtv-userland-core` が `ba83577` に更新され、`pixd` と `pix-ts` の終了コード分類が変わった。
+Termux ランチャーの `--instance` 必須化は、このリポジトリの Docker 構成には影響しない。独自パッチはそのまま適用できる。
 
 1. 手元の `pix-userland/`（無ければ clone）で `git fetch origin` → `git log --oneline <PIX_COMMIT>..origin/main`。
    パッチ対象（`include/dt295_stream.h` `src/dt295_stream.c` `pix-dt295-receiver-adapter.cpp`）と、選局・PSI・CAT・停止処理まわりの変更を読む。
@@ -113,6 +116,8 @@ macOS の mpv は FIFO をパスで開くと極端に遅い（`ffmpeg://file:` �
 
 ## 状況・既知の問題
 
+- 2026-12-02: NAS の mirakc 3.4.92 で pix-userland を `42364ad` に更新し、地デジ T20 と BS15_0 の HTTP ストリーム受信を確認。
+  T20 を同じ方法で各 2 回計測し、first usb data は更新前 0.76〜1.01 秒・更新後 0.89〜0.91 秒、ready は更新前 1.44〜1.58 秒・更新後 1.50〜1.83 秒。
 - 2026-11-02: DS920+ のコンテナで受信・mirakc のサービス検出（8 局 22 サービス）・Mac からのストリーム取得まで確認。
 - アイドル後の NO_CARD（落とし穴 12）は、上流 5d8bd93 が close でセッションを終えるようになって起きなくなった。
 - `B-CAS: present=unknown` は表示上のもので受信に支障なし。

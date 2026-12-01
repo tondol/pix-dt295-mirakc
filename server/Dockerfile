@@ -7,7 +7,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends build-essential cmake pkg-config libusb-1.0-0-dev git ca-certificates python3 \
  && rm -rf /var/lib/apt/lists/*
 # 上流を更新するときはここを書き換え、dt295-xfer.patch が当たるか確認する
-ARG PIX_COMMIT=5d8bd93
+ARG PIX_COMMIT=42364ad24f4fbcac2a611e0992d6f08a1cbd360f
 RUN git clone https://github.com/Khronos31/pix-userland.git /src && git -C /src checkout --quiet "$PIX_COMMIT"
 COPY dt295-xfer.patch /tmp/dt295-xfer.patch
 RUN git -C /src apply /tmp/dt295-xfer.patch
